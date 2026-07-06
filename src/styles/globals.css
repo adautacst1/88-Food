@@ -1,0 +1,210 @@
+:root {
+  --food-orange: #ff6b35;
+  --food-orange-dark: #e85a2a;
+  --food-orange-light: #fff1ea;
+  --food-dark: #2b2118;
+  --food-gray: #6c757d;
+  --food-radius-lg: 20px;
+  --food-radius-md: 14px;
+  --food-radius-pill: 999px;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background-color: #faf7f4;
+  color: var(--food-dark);
+}
+
+.navbar-88food {
+  background: linear-gradient(135deg, var(--food-orange) 0%, var(--food-orange-dark) 100%);
+  color: #fff;
+  border-radius: 0 0 var(--food-radius-lg) var(--food-radius-lg);
+}
+
+.brand-88food {
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #fff !important;
+}
+
+/* Usado em telas com fundo claro (ex.: card de login), onde o branco padrao
+   do .brand-88food (pensado para o cabecalho com fundo laranja) ficaria
+   ilegivel. Mantem o mesmo peso/tipografia, so troca a cor. */
+.brand-88food-onlight {
+  color: var(--food-orange) !important;
+}
+
+.card-88food {
+  border: none;
+  border-radius: var(--food-radius-lg);
+  box-shadow: 0 4px 18px rgba(43, 33, 24, 0.08);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card-88food:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(43, 33, 24, 0.12);
+}
+
+.btn-88food-primary {
+  background-color: var(--food-orange);
+  border-color: var(--food-orange);
+  color: #fff;
+  border-radius: var(--food-radius-pill);
+  font-weight: 600;
+  padding: 0.55rem 1.4rem;
+}
+
+.btn-88food-primary:hover {
+  background-color: var(--food-orange-dark);
+  border-color: var(--food-orange-dark);
+  color: #fff;
+}
+
+.btn-88food-outline {
+  border-radius: var(--food-radius-pill);
+  border: 2px solid var(--food-orange);
+  color: var(--food-orange);
+  font-weight: 600;
+  background: transparent;
+}
+
+.btn-88food-outline:hover {
+  background-color: var(--food-orange);
+  color: #fff;
+}
+
+.chip {
+  border-radius: var(--food-radius-pill);
+  padding: 0.35rem 1rem;
+  border: 1px solid #e5ddd6;
+  background-color: #fff;
+  color: var(--food-dark);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chip.active {
+  background-color: var(--food-orange);
+  border-color: var(--food-orange);
+  color: #fff;
+}
+
+.search-bar-88food {
+  border-radius: var(--food-radius-pill);
+  border: 1px solid #e5ddd6;
+  padding: 0.6rem 1.2rem;
+  background-color: #fff;
+}
+
+.search-bar-88food input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+}
+
+.stats-card {
+  border-radius: var(--food-radius-md);
+  padding: 1rem 1.2rem;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(43, 33, 24, 0.06);
+  height: 100%;
+}
+
+.stats-card .stats-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--food-dark);
+}
+
+.stats-card .stats-label {
+  color: var(--food-gray);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.bottom-nav-88food {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  background: #fff;
+  border-top: 1px solid #eee2d8;
+  padding: 0.5rem 0 calc(0.5rem + env(safe-area-inset-bottom));
+  z-index: 1030;
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.05);
+}
+
+.bottom-nav-88food .nav-item-88food {
+  text-align: center;
+  color: var(--food-gray);
+  text-decoration: none;
+  font-size: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.bottom-nav-88food .nav-item-88food.active {
+  color: var(--food-orange);
+  font-weight: 700;
+}
+
+.bottom-nav-88food i {
+  font-size: 1.3rem;
+}
+
+.empty-state-88food,
+.loading-state-88food {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--food-gray);
+}
+
+.badge-status {
+  border-radius: var(--food-radius-pill);
+  padding: 0.3rem 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.badge-recebido { background: #e7f1ff; color: #0d6efd; }
+.badge-em_preparo { background: #fff3cd; color: #997404; }
+.badge-em_rota { background: #e6ecff; color: #4338ca; }
+.badge-entregue { background: #d1f5e0; color: #157347; }
+.badge-cancelado { background: #f8d7da; color: #b02a37; }
+
+.badge-pendente { background: #fff3cd; color: #997404; }
+.badge-aprovado { background: #d1f5e0; color: #157347; }
+.badge-rejeitado { background: #f8d7da; color: #b02a37; }
+.badge-bloqueado { background: #e2e3e5; color: #41464b; }
+
+.hero-88food {
+  background: linear-gradient(135deg, var(--food-orange) 0%, #ff9457 100%);
+  border-radius: var(--food-radius-lg);
+  color: #fff;
+  padding: 3rem 2rem;
+}
+
+.section-title {
+  font-weight: 800;
+  color: var(--food-dark);
+}
+
+a { text-decoration: none; }
+
+.pb-bottom-nav {
+  min-height: 100vh;
+  padding-bottom: 96px;
+}

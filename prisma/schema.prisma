@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// OBS: SQLite nao suporta enum nativo no Prisma, por isso os campos abaixo
+// (papel, status) sao String. Os valores aceitos por convencao da aplicacao
+// estao documentados nos comentarios de cada model.
+
+model User {
+  id           Int      @id @default(autoincrement())
+  nome         String
+  email        String   @unique
+  senhaHash    String
+  // papel: "CLIENTE" | "RESTAURANTE" | "ADMIN"
+  papel        String
+  // status: "ATIVO" | "BLOQUEADO"
+  status       String   @default("ATIVO")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  cliente      Cliente?
+  restaurante  Restaurante?
+
+  @@map("users")
+}
+
+model Cliente {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @unique
+  nome        String
+  telefone    String?
+  endereco    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pedidos     Pedido[]
+
+  @@map("clientes")
+}
+
+model Restaurante {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @unique
+  nome           String
+  descricao      String?
+  telefone       String?
+  endereco       String?
+  // status: "PENDENTE" | "APROVADO" | "REJEITADO" | "BLOQUEADO"
+  status         String   @default("PENDENTE")
+  motivoRejeicao String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  produtos       Produto[]
+  pedidos        Pedido[]
+
+  @@map("restaurantes")
+}
+
+model Categoria {
+  id          Int       @id @default(autoincrement())
+  nome        String    @unique
+  descricao   String?
+  ativo       Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  produtos    Produto[]
+
+  @@map("categorias")
+}
+
+model Produto {
+  id             Int          @id @default(autoincrement())
+  restauranteId  Int
+  categoriaId    Int
+  nome           String
+  descricao      String?
+  preco          Float
+  disponivel     Boolean      @default(true)
+  imagemUrl      String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  restaurante    Restaurante  @relation(fields: [restauranteId], references: [id], onDelete: Cascade)
+  categoria      Categoria    @relation(fields: [categoriaId], references: [id])
+  itensPedido    ItemPedido[]
+
+  @@map("produtos")
+}
+
+model Pedido {
+  id             Int          @id @default(autoincrement())
+  clienteId      Int
+  restauranteId  Int
+  // status: "RECEBIDO" | "EM_PREPARO" | "EM_ROTA" | "ENTREGUE" | "CANCELADO"
+  status         String       @default("RECEBIDO")
+  valorTotal     Float
+  observacao     String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  cliente        Cliente      @relation(fields: [clienteId], references: [id])
+  restaurante    Restaurante  @relation(fields: [restauranteId], references: [id])
+  itens          ItemPedido[]
+
+  @@map("pedidos")
+}
+
+model ItemPedido {
+  id             Int      @id @default(autoincrement())
+  pedidoId       Int
+  produtoId      Int
+  quantidade     Int
+  precoUnitario  Float
+  subtotal       Float
+
+  pedido         Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  produto        Produto  @relation(fields: [produtoId], references: [id])
+
+  @@map("itens_pedido")
+}

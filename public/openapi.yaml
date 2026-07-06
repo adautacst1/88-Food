@@ -1,0 +1,1013 @@
+openapi: 3.0.0
+info:
+  title: 88 Food API
+  description: >
+    API REST da plataforma de delivery 88 Food, desenvolvida para a disciplina
+    de Desenvolvimento de Software para Web. Conecta clientes, restaurantes e
+    administradores através de rotas autenticadas com JWT.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000/api
+    description: Servidor local de desenvolvimento
+tags:
+  - name: Auth
+    description: Cadastro, login e sessão do usuário
+  - name: Restaurantes
+    description: Cadastro, aprovação e gestão de restaurantes
+  - name: Produtos
+    description: Cardápio dos restaurantes
+  - name: Categorias
+    description: Categorias globais de produtos
+  - name: Pedidos
+    description: Criação e acompanhamento de pedidos
+  - name: Clientes
+    description: Gestão de clientes (administração)
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Recurso não encontrado.
+        statusCode:
+          type: integer
+          example: 404
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+        email:
+          type: string
+        papel:
+          type: string
+          enum: [CLIENTE, RESTAURANTE, ADMIN]
+        status:
+          type: string
+          enum: [ATIVO, BLOQUEADO]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Cliente:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        nome:
+          type: string
+        telefone:
+          type: string
+        endereco:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Restaurante:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        nome:
+          type: string
+        descricao:
+          type: string
+        telefone:
+          type: string
+        endereco:
+          type: string
+        status:
+          type: string
+          enum: [PENDENTE, APROVADO, REJEITADO, BLOQUEADO]
+        motivoRejeicao:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Categoria:
+      type: object
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+        descricao:
+          type: string
+        ativo:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Produto:
+      type: object
+      properties:
+        id:
+          type: integer
+        restauranteId:
+          type: integer
+        categoriaId:
+          type: integer
+        nome:
+          type: string
+        descricao:
+          type: string
+        preco:
+          type: number
+          format: float
+        disponivel:
+          type: boolean
+        imagemUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ItemPedido:
+      type: object
+      properties:
+        id:
+          type: integer
+        pedidoId:
+          type: integer
+        produtoId:
+          type: integer
+        quantidade:
+          type: integer
+        precoUnitario:
+          type: number
+          format: float
+        subtotal:
+          type: number
+          format: float
+
+    Pedido:
+      type: object
+      properties:
+        id:
+          type: integer
+        clienteId:
+          type: integer
+        restauranteId:
+          type: integer
+        status:
+          type: string
+          enum: [RECEBIDO, EM_PREPARO, EM_ROTA, ENTREGUE, CANCELADO]
+        valorTotal:
+          type: number
+          format: float
+        observacao:
+          type: string
+          nullable: true
+        itens:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemPedido"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    RegisterClienteRequest:
+      type: object
+      required: [nome, email, senha]
+      properties:
+        nome:
+          type: string
+        email:
+          type: string
+        senha:
+          type: string
+          minLength: 6
+        telefone:
+          type: string
+        endereco:
+          type: string
+
+    RegisterRestauranteRequest:
+      type: object
+      required: [nome, email, senha, nomeRestaurante]
+      properties:
+        nome:
+          type: string
+          description: Nome do responsável/dono
+        email:
+          type: string
+        senha:
+          type: string
+          minLength: 6
+        nomeRestaurante:
+          type: string
+        descricao:
+          type: string
+        telefone:
+          type: string
+        endereco:
+          type: string
+
+    LoginRequest:
+      type: object
+      required: [email, senha]
+      properties:
+        email:
+          type: string
+        senha:
+          type: string
+
+    UpdateRestauranteRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+        descricao:
+          type: string
+        telefone:
+          type: string
+        endereco:
+          type: string
+        status:
+          type: string
+          enum: [PENDENTE, APROVADO, REJEITADO, BLOQUEADO]
+          description: Somente ADMIN pode alterar este campo.
+
+    RejeitarRestauranteRequest:
+      type: object
+      properties:
+        motivoRejeicao:
+          type: string
+
+    CreateProdutoRequest:
+      type: object
+      required: [categoriaId, nome, preco]
+      properties:
+        categoriaId:
+          type: integer
+        nome:
+          type: string
+        descricao:
+          type: string
+        preco:
+          type: number
+        disponivel:
+          type: boolean
+        imagemUrl:
+          type: string
+
+    UpdateProdutoRequest:
+      type: object
+      properties:
+        categoriaId:
+          type: integer
+        nome:
+          type: string
+        descricao:
+          type: string
+        preco:
+          type: number
+        disponivel:
+          type: boolean
+        imagemUrl:
+          type: string
+
+    CreateCategoriaRequest:
+      type: object
+      required: [nome]
+      properties:
+        nome:
+          type: string
+        descricao:
+          type: string
+        ativo:
+          type: boolean
+
+    UpdateCategoriaRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+        descricao:
+          type: string
+        ativo:
+          type: boolean
+
+    CreatePedidoRequest:
+      type: object
+      required: [itens]
+      properties:
+        observacao:
+          type: string
+        itens:
+          type: array
+          items:
+            type: object
+            required: [produtoId, quantidade]
+            properties:
+              produtoId:
+                type: integer
+              quantidade:
+                type: integer
+
+    UpdatePedidoStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [RECEBIDO, EM_PREPARO, EM_ROTA, ENTREGUE, CANCELADO]
+
+    BloquearClienteRequest:
+      type: object
+      required: [bloqueado]
+      properties:
+        bloqueado:
+          type: boolean
+
+paths:
+  /auth/register/cliente:
+    post:
+      tags: [Auth]
+      summary: Cadastrar cliente
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterClienteRequest"
+      responses:
+        "201":
+          description: Cliente cadastrado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          description: Dados inválidos
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: E-mail já cadastrado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "500":
+          description: Erro interno
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /auth/register/restaurante:
+    post:
+      tags: [Auth]
+      summary: Solicitar cadastro de restaurante
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRestauranteRequest"
+      responses:
+        "201":
+          description: Solicitação enviada com sucesso (status PENDENTE)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "400": { description: Dados inválidos, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: E-mail já cadastrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Autenticar usuário
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200":
+          description: Login realizado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  user:
+                    $ref: "#/components/schemas/User"
+        "400": { description: Dados inválidos, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { description: E-mail ou senha inválidos, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Usuário bloqueado ou restaurante não aprovado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Consultar usuário autenticado
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Dados do usuário autenticado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /restaurantes:
+    get:
+      tags: [Restaurantes]
+      summary: Listar restaurantes
+      security: []
+      parameters:
+        - in: query
+          name: nome
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string, enum: [PENDENTE, APROVADO, REJEITADO, BLOQUEADO] }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+      responses:
+        "200":
+          description: Lista paginada de restaurantes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Restaurante" }
+                  total: { type: integer }
+                  page: { type: integer }
+                  limit: { type: integer }
+                  totalPages: { type: integer }
+        "400": { description: Parâmetros inválidos, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    post:
+      tags: [Restaurantes]
+      summary: Cadastrar restaurante (ação administrativa)
+      description: >
+        Regra adotada neste projeto: rota restrita a ADMIN, que cria diretamente
+        um restaurante já aprovado. O fluxo público de solicitação de cadastro
+        é feito por POST /auth/register/restaurante.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRestauranteRequest" }
+      responses:
+        "201": { description: Restaurante criado, content: { application/json: { schema: { $ref: "#/components/schemas/Restaurante" } } } }
+        "400": { description: Dados inválidos, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: E-mail já cadastrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /restaurantes/{id}:
+    get:
+      tags: [Restaurantes]
+      summary: Detalhar restaurante
+      security: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Restaurante encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Restaurante" } } } }
+        "403": { description: Restaurante não disponível, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: Não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    put:
+      tags: [Restaurantes]
+      summary: Atualizar restaurante
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateRestauranteRequest" }
+      responses:
+        "200": { description: Restaurante atualizado, content: { application/json: { schema: { $ref: "#/components/schemas/Restaurante" } } } }
+        "400": { description: Dados inválidos, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: Não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    delete:
+      tags: [Restaurantes]
+      summary: Excluir restaurante
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "204": { description: Excluído com sucesso }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: Não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /restaurantes/{id}/aprovar:
+    patch:
+      tags: [Restaurantes]
+      summary: Aprovar restaurante
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Restaurante aprovado, content: { application/json: { schema: { $ref: "#/components/schemas/Restaurante" } } } }
+        "400": { description: Requisição inválida, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: Não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /restaurantes/{id}/rejeitar:
+    patch:
+      tags: [Restaurantes]
+      summary: Rejeitar restaurante
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RejeitarRestauranteRequest" }
+      responses:
+        "200": { description: Restaurante rejeitado, content: { application/json: { schema: { $ref: "#/components/schemas/Restaurante" } } } }
+        "400": { description: Requisição inválida, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: Não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /restaurantes/{id}/analytics:
+    get:
+      tags: [Restaurantes]
+      summary: "Analytics de um restaurante (ADMIN: qualquer restaurante; RESTAURANTE: apenas o proprio)"
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: "Indicadores do restaurante (pedidos, faturamento, produtos mais vendidos)" }
+        "400": { description: "Requisicao invalida", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { description: "Nao autenticado", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: "Sem permissao (CLIENTE, ou RESTAURANTE tentando ver outro restaurante)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: "Nao encontrado", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: "Erro interno", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /restaurantes/{restauranteId}/produtos:
+    get:
+      tags: [Produtos]
+      summary: Listar produtos de um restaurante
+      security: []
+      parameters:
+        - in: path
+          name: restauranteId
+          required: true
+          schema: { type: integer }
+        - in: query
+          name: disponivel
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: Lista de produtos do restaurante
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Produto" }
+        "404": { description: Restaurante não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /produtos:
+    get:
+      tags: [Produtos]
+      summary: Listar produtos
+      security: []
+      parameters:
+        - in: query
+          name: restauranteId
+          schema: { type: integer }
+        - in: query
+          name: categoriaId
+          schema: { type: integer }
+        - in: query
+          name: nome
+          schema: { type: string }
+        - in: query
+          name: disponivel
+          schema: { type: boolean }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+      responses:
+        "200":
+          description: Lista paginada de produtos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Produto" }
+                  total: { type: integer }
+                  page: { type: integer }
+                  limit: { type: integer }
+                  totalPages: { type: integer }
+        "400": { description: Parâmetros inválidos, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    post:
+      tags: [Produtos]
+      summary: Cadastrar produto
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateProdutoRequest" }
+      responses:
+        "201": { description: Produto criado, content: { application/json: { schema: { $ref: "#/components/schemas/Produto" } } } }
+        "400": { description: Dados inválidos, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão (restaurante não aprovado), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: Conflito, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /produtos/{id}:
+    get:
+      tags: [Produtos]
+      summary: Detalhar produto
+      security: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Produto encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Produto" } } } }
+        "404": { description: Não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    put:
+      tags: [Produtos]
+      summary: Atualizar produto
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateProdutoRequest" }
+      responses:
+        "200": { description: Produto atualizado, content: { application/json: { schema: { $ref: "#/components/schemas/Produto" } } } }
+        "400": { description: Dados inválidos, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: Não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    delete:
+      tags: [Produtos]
+      summary: Excluir produto
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "204": { description: Excluído com sucesso }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: Não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /categorias:
+    get:
+      tags: [Categorias]
+      summary: Listar categorias
+      security: []
+      parameters:
+        - in: query
+          name: ativo
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: Lista de categorias
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Categoria" }
+        "400": { description: Parâmetros inválidos, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    post:
+      tags: [Categorias]
+      summary: Cadastrar categoria
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateCategoriaRequest" }
+      responses:
+        "201": { description: Categoria criada, content: { application/json: { schema: { $ref: "#/components/schemas/Categoria" } } } }
+        "400": { description: Dados inválidos, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: Categoria já existe, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /categorias/{id}:
+    put:
+      tags: [Categorias]
+      summary: Atualizar categoria
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateCategoriaRequest" }
+      responses:
+        "200": { description: Categoria atualizada, content: { application/json: { schema: { $ref: "#/components/schemas/Categoria" } } } }
+        "400": { description: Dados inválidos, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: Não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: Nome já em uso, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    delete:
+      tags: [Categorias]
+      summary: Excluir categoria
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "204": { description: Excluída com sucesso }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: Não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: Existem produtos associados a esta categoria, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /pedidos:
+    get:
+      tags: [Pedidos]
+      summary: Listar pedidos
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, enum: [RECEBIDO, EM_PREPARO, EM_ROTA, ENTREGUE, CANCELADO] }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+      responses:
+        "200":
+          description: Lista paginada de pedidos (filtrada conforme o perfil do usuário)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Pedido" }
+                  total: { type: integer }
+                  page: { type: integer }
+                  limit: { type: integer }
+                  totalPages: { type: integer }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    post:
+      tags: [Pedidos]
+      summary: Criar pedido
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreatePedidoRequest" }
+      responses:
+        "201": { description: Pedido criado, content: { application/json: { schema: { $ref: "#/components/schemas/Pedido" } } } }
+        "400": { description: "Dados invalidos (produtos de restaurantes diferentes)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: Produto não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /pedidos/{id}:
+    get:
+      tags: [Pedidos]
+      summary: Detalhar pedido
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Pedido encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Pedido" } } } }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: Não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /pedidos/{id}/status:
+    patch:
+      tags: [Pedidos]
+      summary: Atualizar status do pedido
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdatePedidoStatusRequest" }
+      responses:
+        "200": { description: Status atualizado, content: { application/json: { schema: { $ref: "#/components/schemas/Pedido" } } } }
+        "400": { description: Status inválido, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: Não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /clientes:
+    get:
+      tags: [Clientes]
+      summary: Listar clientes
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: nome
+          schema: { type: string }
+        - in: query
+          name: email
+          schema: { type: string }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+      responses:
+        "200":
+          description: Lista paginada de clientes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Cliente" }
+                  total: { type: integer }
+                  page: { type: integer }
+                  limit: { type: integer }
+                  totalPages: { type: integer }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /clientes/{id}:
+    get:
+      tags: [Clientes]
+      summary: Detalhar cliente
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Cliente encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Cliente" } } } }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: Não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    delete:
+      tags: [Clientes]
+      summary: Excluir cliente
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "204": { description: Excluído com sucesso }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: Não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /clientes/{id}/bloquear:
+    patch:
+      tags: [Clientes]
+      summary: Bloquear ou desbloquear cliente
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BloquearClienteRequest" }
+      responses:
+        "200": { description: Status do cliente atualizado, content: { application/json: { schema: { $ref: "#/components/schemas/Cliente" } } } }
+        "400": { description: Dados inválidos, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { description: Não autenticado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Sem permissão, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: Não encontrado, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "500": { description: Erro interno, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
