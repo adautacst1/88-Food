@@ -134,24 +134,3 @@ Todas as respostas de erro seguem o formato `{ "message": "...", "statusCode": 4
 
 A especificação completa da API vive em `docs/openapi.yaml` (OpenAPI 3.0), cobrindo autenticação Bearer JWT, todas as tags (Auth, Restaurantes, Produtos, Categorias, Pedidos, Clientes), request bodies, respostas e schemas principais (`User`, `Cliente`, `Restaurante`, `Categoria`, `Produto`, `Pedido`, `ItemPedido`, `Error`). O mesmo arquivo é servido estaticamente em `/openapi.yaml` e renderizado de forma interativa (Swagger UI) na página `/docs` da própria aplicação.
 
-## Checklist de requisitos acadêmicos
-
-- [x] Aplicação Web completa (frontend + backend + banco de dados)
-- [x] Next.js (App Router) + JavaScript
-- [x] Bootstrap 5 aplicado em toda a interface
-- [x] Banco SQLite via Prisma, com migrations e seed
-- [x] Autenticação real (JWT + bcrypt)
-- [x] Três perfis de usuário com controle de acesso real
-- [x] Mais de três entidades relacionadas (User, Cliente, Restaurante, Categoria, Produto, Pedido, ItemPedido)
-- [x] CRUD completo de Produtos e de Categorias
-- [x] API REST com métodos HTTP e códigos de status coerentes
-- [x] Tratamento consistente de erros (`{ message, statusCode }`)
-- [x] Backend organizado em camadas (routes → controllers → services → repositories → middlewares)
-- [x] Frontend modularizado em componentes reutilizáveis
-- [x] Documentação Swagger/OpenAPI (`docs/openapi.yaml`, visível em `/docs`)
-- [x] README completo com instruções de execução
-- [x] `.env.example`
-
-## Observação sobre execução local
-
-Este projeto foi desenvolvido para ser executado **localmente** (não requer deploy). Basta seguir os passos da seção "Como rodar o projeto localmente" acima.
